@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塔罗六爻 - 融合占卜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', 'SimSun', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            color: #e8d5b7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .taiji {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            animation: rotate 10s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            letter-spacing: 8px;
+        }
+
+        .subtitle {
+            color: #8b7355;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .main-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .main-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(30, 30, 50, 0.6);
+            border: 1px solid #d4af37;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%);
+            animation: shimmer 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .panel-title {
+            font-size: 1.5em;
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .panel-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 2px;
+            background: #d4af37;
+            margin: 10px auto 0;
+        }
+
+        /* 六爻样式 */
+        .yaocao-container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .yaocao-btn {
+            background: linear-gradient(135deg, #8b0000, #5c0000);
+            border: 2px solid #d4af37;
+            color: #e8d5b7;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            margin-bottom: 30px;
+        }
+
+        .yaocao-btn:hover {
+            background: linear-gradient(135deg, #a00000, #700000);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+        }
+
+        .gua-result {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .gua-name {
+            font-size: 2em;
+            color: #d4af37;
+            margin-bottom: 15px;
+        }
+
+        .gua-symbol {
+            font-size: 4em;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+
+        .yao-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 8px 0;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+
+        .yao-symbol {
+            font-size: 1.5em;
+            width: 120px;
+            text-align: center;
+        }
+
+        .yao-num {
+            color: #8b7355;
+            width: 30px;
+        }
+
+        .gua-interpretation {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 3px solid #d4af37;
+            text-align: left;
+        }
+
+        .gua-interpretation h4 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .gua-interpretation p {
+            line-height: 1.8;
+            color: #c9b896;
+        }
+
+        /* 塔罗牌样式 */
+        .tarot-container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .tarot-deck {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+
+        .tarot-card-back {
+            width: 60px;
+            height: 100px;
+            background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+            border: 2px solid #d4af37;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tarot-card-back::after {
+            content: '☽';
+            font-size: 1.5em;
+            color: #d4af37;
+        }
+
+        .tarot-card-back:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        .tarot-card-back.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .tarot-card-back.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .spread-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: 250px;
+        }
+
+        .spread-card {
+            width: 120px;
+            height: 200px;
+            background: linear-gradient(135deg, #2d1b4e, #1a1a2e);
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            text-align: center;
+            animation: cardReveal 0.6s ease-out;
+        }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: rotateY(90deg);
+            }
+            to {
+                opacity: 1;
+                transform: rotateY(0deg);
+            }
+        }
+
+        .spread-card.reversed {
+            transform: rotate(180deg);
+        }
+
+        .spread-card.reversed .card-name {
+            transform: rotate(180deg);
+        }
+
+        .card-position {
+            font-size: 0.8em;
+            color: #8b7355;
+            margin-bottom: 10px;
+        }
+
+        .card-symbol {
+            font-size: 2em;
+            margin: 10px 0;
+        }
+
+        .card-name {
+            font-size: 0.9em;
+            color: #d4af37;
+            margin: 5px 0;
+        }
+
+        .card-orientation {
+            font-size: 0.7em;
+            color: #8b7355;
+        }
+
+        .tarot-interpretation {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            border-left: 3px solid #d4af37;
+        }
+
+        .tarot-interpretation h4 {
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .tarot-interpretation p {
+            line-height: 1.8;
+            color: #c9b896;
+            margin: 10px 0;
+        }
+
+        /* 综合解读 */
+        .synthesis-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(30, 30, 50, 0.6);
+            border: 1px solid #d4af37;
+            border-radius: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .synthesis-section h3 {
+            color: #d4af37;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .synthesis-content {
+            line-height: 2;
+            color: #c9b896;
+            white-space: pre-line;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #8b7355;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #d4af37;
+        }
+
+        .loading::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #d4af37;
+            color: #d4af37;
+            padding: 10px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <svg class="taiji" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="48" fill="#1a1a2e" stroke="#d4af37" stroke-width="2"/>
+                <path d="M50,2 A48,48 0 0,1 50,98 A24,24 0 0,1 50,50 A24,24 0 0,0 50,2" fill="#e8d5b7"/>
+                <path d="M50,98 A48,48 0 0,0 50,2 A24,24 0 0,0 50,50 A24,24 0 0,1 50,98" fill="#1a1a2e"/>
+                <circle cx="50" cy="26" r="6" fill="#1a1a2e"/>
+                <circle cx="50" cy="74" r="6" fill="#e8d5b7"/>
+            </svg>
+            <h1>塔罗六爻</h1>
+            <p class="subtitle">融合东西方智慧的占卜系统</p>
+        </header>
+
+        <div class="main-section">
+            <!-- 六爻面板 -->
+            <div class="panel">
+                <h2 class="panel-title">⚡ 六爻起卦</h2>
+                <div class="yaocao-container">
+                    <button class="yaocao-btn" onclick="castLiuYao()">基于时辰起卦</button>
+                    <div id="yaocao-result" class="gua-result">
+                        <div class="gua-name" id="gua-name"></div>
+                        <div class="gua-symbol" id="gua-symbol"></div>
+                        <div id="yao-lines"></div>
+                        <div class="gua-interpretation" id="gua-interpretation"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 塔罗面板 -->
+            <div class="panel">
+                <h2 class="panel-title">🔮 塔罗抽牌</h2>
+                <div class="tarot-container">
+                    <div class="tarot-deck" id="tarot-deck"></div>
+                    <div class="spread-area" id="spread-area"></div>
+                    <div class="tarot-interpretation" id="tarot-interpretation" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 综合解读 -->
+        <div class="synthesis-section" id="synthesis-section" style="display:none;">
+            <h3>🌙 综合解读</h3>
+            <div class="synthesis-content" id="synthesis-content"></div>
+            <button class="reset-btn" onclick="resetAll()">重新占卜</button>
+        </div>
+
+        <div class="footer">
+            <p>心诚则灵 · 仅供娱乐参考</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
